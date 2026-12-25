@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Приглашение на свидание</title>
+<meta name="claude:search" content="Романтическая открытка-приглашение на свидание с котиками и сердечками. Можно ответить «Да» или «Нет», выбрать занятие и день, а потом скопировать ответ.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#ffd9e4;--card:#fffafc;--ink:#5a1f3d;--hot:#e0356f;--soft:#ffe9f0;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1022;--card:#431a35;--ink:#ffe3ee;--hot:#ff5c93;--soft:#572446}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2b1022;--card:#431a35;--ink:#ffe3ee;--hot:#ff5c93;--soft:#572446}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;display:flex;padding:16px;overflow-x:hidden}
+main{margin:auto;width:100%;max-width:380px;background:var(--card);border:3px dashed var(--hot);border-radius:32px;padding:28px 20px;text-align:center;position:relative;z-index:1}
+.cat{font-size:84px;line-height:1.2}
+h1{font:400 30px/1.4 Pacifico,cursive;margin:8px 0 16px}
+button,input{font:800 17px Nunito,system-ui,sans-serif;border-radius:99px;border:2px solid var(--hot);padding:12px 24px;background:var(--soft);color:var(--ink)}
+button{cursor:pointer;margin:5px}
+button.main,button[aria-pressed=true]{background:var(--hot);color:#fff}
+#no{transition:transform .2s}
+input{width:100%;margin:8px 0}
+[hidden]{display:none}
+#out{background:var(--soft);border-radius:18px;padding:12px;user-select:all}
+.h{position:fixed;bottom:-40px;font-size:22px;animation:up 9s linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(30deg)}}
+@media(prefers-reduced-motion:reduce){.h{display:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="s1">
+<div class="cat" id="cat">🐱💐</div>
+<h1 id="q">Пойдёшь со мной на свидание?</h1>
+<p id="hint">Котик очень ждёт твоего ответа 💕</p>
+<button class="main" id="yes">Да 💖</button>
+<button id="no">Нет 🙈</button>
+</section>
+<section id="s2" hidden>
+<div class="cat">😻</div>
+<h1>Ура! Что будем делать?</h1>
+<div id="what">
+<button aria-pressed="false">Кино 🎬</button><button aria-pressed="false">Кафе ☕</button><button aria-pressed="false">Прогулка 🌙</button><button aria-pressed="false">Ужин 🍝</button>
+</div>
+<label>Когда?<input type="date" id="date"></label>
+<button class="main" id="done">Готово 💌</button>
+<p id="err" role="alert"></p>
+</section>
+<section id="s3" hidden>
+<div class="cat">🐈💞🐈‍⬛</div>
+<h1>Это свидание!</h1>
+<p>Отправь мне этот ответ, чтобы я всё знал(а):</p>
+<p id="out"></p>
+<button class="main" id="copy">Скопировать ответ</button>
+<p><strong>Я тебя очень сильно люблю, Моличка ❤️</strong></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+for(let i=0;i<12;i++){const s=document.createElement('span');s.className='h';s.textContent=['💗','💕','💘','🤍'][i%4];s.style.left=(i*8+2)+'%';s.style.animationDelay=-i*1.7+'s';document.body.appendChild(s)}
+let n=0;
+const pleas=['Точно? 🥺','Подумай ещё!','Котик расстроится…','А если с вкусняшками?','Ну пожалуйста 💗'];
+function dodge(){
+  $('no').style.transform=`translate(${(n%2?1:-1)*(30+Math.random()*50)}px,${Math.random()*60-10}px)`;
+  $('hint').textContent=pleas[n];$('cat').textContent='😿';
+  $('yes').style.fontSize=(19+n*3)+'px';n++;
+}
+$('no').onclick=()=>{
+  if(n<pleas.length)return dodge();
+  $('cat').textContent='🐱🤍';$('q').textContent='Хорошо, я понимаю';
+  $('hint').textContent='Спасибо за честный ответ. Если передумаешь, кнопка «Да» здесь.';
+  $('no').hidden=true;$('yes').style.fontSize='';
+};
+$('yes').onclick=()=>{$('s1').hidden=true;$('s2').hidden=false};
+let pick='';
+$('what').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of $('what').children)x.setAttribute('aria-pressed',x===b);pick=b.textContent};
+$('done').onclick=()=>{
+  const d=$('date').value;
+  if(!pick||!d){$('err').textContent='Выбери занятие и день 🐾';return}
+  $('out').textContent=`Да, я согласен(на)! 💖 ${pick}, ${d.split('-').reverse().join('.')}`;
+  $('s2').hidden=true;$('s3').hidden=false;
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Скопировано 💕'}
+  catch(e){getSelection().selectAllChildren($('out'));$('copy').textContent='Выделено, скопируй вручную'}
+};
+</script>
+</body>
+</html>
